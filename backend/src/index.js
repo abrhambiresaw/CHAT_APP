@@ -4,9 +4,21 @@ import messageRoutes from './routes/messageRoute.js'
 import dotenv from "dotenv";
 import { connectDB } from './lib/database.js';
 import cookieParser from "cookie-parser"
+import { createServer } from "http";
+import { Server } from "socket.io";
+import { registerSocket, removeSocket } from "./controllers/messageController.js";
 
 dotenv.config()
 const app = express();
+const httpServer = createServer(app);
+const io = new Server(httpServer, { cors: { origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true } });
+app.set("io", io);
+
+io.on("connection", (socket) => {
+  const userId = socket.handshake.auth?.userId;
+  if (userId) registerSocket(userId, socket.id);
+  socket.on("disconnect", () => { if (userId) removeSocket(userId); });
+});
 
 const PORT = process.env.PORT || 5001
 
@@ -22,7 +34,7 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    app.listen(PORT, () => {
+    httpServer.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {

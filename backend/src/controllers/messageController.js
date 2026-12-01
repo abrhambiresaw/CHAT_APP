@@ -1,6 +1,12 @@
 import User from "../models/userModel.js";
 import Message from "../models/messageModel.js";
 
+const onlineUsers = new Map();
+
+export const registerSocket = (userId, socketId) => onlineUsers.set(userId.toString(), socketId);
+export const removeSocket = (userId) => onlineUsers.delete(userId.toString());
+export const getSocketId = (userId) => onlineUsers.get(userId.toString());
+
 export const getUsersForSidebar = async(req, res) => {
   try {
     const loggedInUserId = req.user._id;
@@ -62,7 +68,11 @@ export const sendMessage = async(req, res) => {
 
     await newMessage.save()
 
-    // todo: realtime functionality goes here - socket.io
+    const receiverSocketId = getSocketId(receiverId);
+    if (receiverSocketId) {
+      const io = req.app.get("io");
+      io?.to(receiverSocketId).emit("newMessage", newMessage);
+    }
 
     res.status(201).json(newMessage)
 

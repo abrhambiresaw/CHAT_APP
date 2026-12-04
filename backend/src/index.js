@@ -2,6 +2,9 @@ import express from 'express';
 import authRoutes from './routes/authRoute.js'
 import messageRoutes from './routes/messageRoute.js'
 import dotenv from "dotenv";
+
+import cors from "cors";
+
 import { connectDB } from './lib/database.js';
 import cookieParser from "cookie-parser"
 import { createServer } from "http";
@@ -24,6 +27,10 @@ const PORT = process.env.PORT || 5001
 
 app.use(express.json()); //to extract the json data out of the body
 app.use(cookieParser())
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}))
 
 // Connect routes
 app.use("/api/auth", authRoutes)

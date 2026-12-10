@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuthStore } from "../useAuthStore";
 import { Link } from "react-router-dom";
+import AuthImagePattern from "../components/AuthImagePattern";
 import {
   MessageSquare,
   User,
@@ -10,6 +11,7 @@ import {
   EyeOff,
   Loader2,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,11 +21,45 @@ function SignUpPage() {
     password: "",
   });
 
-  const { signingUp, isSigningUp } = useAuthStore();
+  const { signUp, isSigningUp } = useAuthStore();
 
-  const validateForm = () => {};
-  const handleSubmit = (e) => {
+  const validateForm = () => {
+    if (!formData.fullName.trim()) {
+      toast.error("Full name is required");
+      return false;
+    }
+
+    if (!formData.email.trim()) {
+      toast.error("Email is required");
+      return false;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      toast.error("Invalid email format");
+      return false;
+    }
+
+    if (!formData.password) {
+      toast.error("Password is required");
+      return false;
+    }
+
+    if (formData.password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const success = validateForm();
+
+    if (!success) return;
+
+    await signUp(formData);
   };
 
   return (
@@ -127,7 +163,8 @@ function SignUpPage() {
 
             <button
               type="submit"
-              className="btn btn-primary w-full disabled={isSigningUp}"
+              disabled={isSigningUp}
+              className="btn btn-primary w-full"
             >
               {isSigningUp ? (
                 <>
@@ -151,7 +188,11 @@ function SignUpPage() {
         </div>
       </div>
 
-     
+      {/* right side */}
+      <AuthImagePattern
+        title="Join our community"
+        subtitle="Connect with friends, share moments, and stay in touch with your loved ones."
+      />
     </div>
   );
 }

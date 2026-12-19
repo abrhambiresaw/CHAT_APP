@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuthStore } from "../useAuthStore";
+import { useAuthStore } from "../store/useAuthStore";
 import { Link } from "react-router-dom";
 import AuthImagePattern from "../components/AuthImagePattern";
 import {

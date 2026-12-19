@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { axiosInstance } from "./lib/axios";
+import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
 
 export const useAuthStore = create((set) => ({
@@ -35,6 +35,19 @@ export const useAuthStore = create((set) => ({
       toast.error(error.response?.data?.message || "something went wrong");
     } finally {
       set({ isSigningUp: false });
+    }
+  },
+
+  login: async (data) => {
+    set({ isLoggingIn: true });
+    try {
+      const res = await axiosInstance.post("/auth/login", data);
+      toast.success("Logged in successfully");
+      set({ authUser: res.data });
+    } catch (error) {
+      toast.error(error.response?.data?.message ?? "Something went wrong");
+    } finally {
+      set({ isLoggingIn: false });
     }
   },
 
